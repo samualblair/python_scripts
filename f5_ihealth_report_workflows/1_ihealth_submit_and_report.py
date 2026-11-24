@@ -17,6 +17,71 @@ import xml.etree.ElementTree as ET
 
 import requests
 
+# TODO: Parse Report for H770025 (orphaned objects) and H770025-1 (unused certs)
+
+def parse_json_unused_objects_report(ihealth_diagnostic_dictionary:dict) -> dict:
+    """
+    Takes in obtains diagnostics data JSON in dictionary format and returns as a dictionary.
+    Parses iHealth Report for H770025 (orphaned objects) and H770025-1 (unused certs and ssl-profiles)
+    """
+
+    new_dict = {}
+
+    for x in ihealth_diagnostic_dictionary['diagnostics']['diagnostic']:
+
+        # Key in on unused objects
+        if x['name'] == "H770025":
+            for unused_item in x['output']:
+                if unused_item[0:14] == "Unused pools: ":
+                    length_unused_item = len(unused_item)
+                    # Split list, and strip leading whitespace
+                    new_dict['unused_pools'] = [part.strip() for part in unused_item[14:length_unused_item-1].split(",")]
+                if unused_item[0:15] == "Unused irules: ":
+                    length_unused_item = len(unused_item)
+                    # Split list, and strip leading whitespace
+                    new_dict['unused_irules'] = [part.strip() for part in unused_item[15:length_unused_item-1].split(",")]
+                if unused_item[0:14] == "Unused nodes: ":
+                    length_unused_item = len(unused_item)
+                    # Split list, and strip leading whitespace
+                    new_dict['unused_nodes'] = [part.strip() for part in unused_item[14:length_unused_item-1].split(",")]
+                if unused_item[0:18] == "Unused snatpools: ":
+                    length_unused_item = len(unused_item)
+                    # Split list, and strip leading whitespace
+                    new_dict['unused_snatpools'] = [part.strip() for part in unused_item[18:length_unused_item-1].split(",")]
+                if unused_item[0:17] == "Unused monitors: ":
+                    length_unused_item = len(unused_item)
+                    # Split list, and strip leading whitespace
+                    new_dict['unused_monitors'] = [part.strip() for part in unused_item[17:length_unused_item-1].split(",")]
+
+        # Key in on unused objects
+        if x['name'] == "H770025-1":
+            for unused_item in x['output']:
+                # Key in on not used by Virtual Server
+                if unused_item[0:77] == "The following SSL certificates are not currently in use by a virtual server: ":
+                    length_unused_item = len(unused_item)
+                    # Split list based on {,}, and strip leading whitespace { }
+                    temp_list = [part.strip() for part in unused_item[77:].split(",")]
+                    # also need to handle extra {'} braces
+                    temp_list2 = [part.strip('\'') for part in temp_list]
+                    # finally remove case of {and '}
+                    temp_list3 = [part.strip('and \'') for part in temp_list2]
+                    new_dict['unused_certs'] = temp_list3
+
+                # Key in on Certs used by Profiles but Profiles not in use
+                if unused_item[0:19] == "\n      Certificate ":
+                    length_unused_item = len(unused_item)
+                    temp_list = [part.strip() for part in unused_item.split("\n")]
+
+                    # Strip out empty list items using list comprehension
+                    new_dict['unused_cert_profiles'] = [x for x in temp_list if x.strip()]
+
+                # TODO: Add build dictionary entires for each cert profile that is not attached to a virtual server, that is used by profiles
+                # Probably Key in Cert name, list of profiles
+    # TODO:
+    # Create tmsh removal commands script based on report
+
+    return(new_dict)
+
 
 def f5_ihealth_api_get_diagnostics_json(f5_ihealth_token:str, f5_ihealth_qkview_id:str, ca_cert:str) -> dict:
     """
@@ -392,3 +457,15 @@ if __name__ == "__main__":
                 ihealth_diagnostic_data_json_string = json.dumps(ihealth_diagnostic_data_dict, indent=4)
                 with open(filename_string, 'w') as output_file:
                     output_file.write(ihealth_diagnostic_data_json_string)
+
+                try:
+                    unused_object_data_dict = parse_json_unused_objects_report(ihealth_diagnostic_data_dict)
+                    filename2_string = f'./{ihealth_diagnostic_data_dict["system_information"]["hostname"]}_diag_unused.json'
+                    # No need to parse out - backup entire response
+                    unused_object_data_dict_string = json.dumps(unused_object_data_dict, indent=4)
+                    with open(filename2_string, 'w') as output_file:
+                        output_file.write(unused_object_data_dict_string)
+                except KeyError:
+                    print("Error pulling unused objects report")
+                except LookupError:
+                    print("Error pulling unused objects report")

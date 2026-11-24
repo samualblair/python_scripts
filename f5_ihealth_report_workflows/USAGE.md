@@ -70,6 +70,6 @@ Sleeping for 30 minutes prior to attempting to retrieve results - they need time
 # While running some response codes are shown, and a notification if waiting after submission before report retrieval if selection all was made
 # When finished current working folder should have a file 'qkview_id_list.json' created if selection all or 1_submit was made
 # When finished current working folder should have a file with '[HOSTNAME]_diag_data.json' for each of the qkview file reports obtained if selection all or 2_report was made
-
+# When finished current working folder should have a file with '[HOSTNAME]_diag_unused.json' for each of the qkview file reports obtained if selection all or 2_report was made and unused objects were found
 ❯
 ```
