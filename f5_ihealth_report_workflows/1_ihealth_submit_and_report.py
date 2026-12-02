@@ -157,7 +157,7 @@ def f5_ihealth_api_login(f5_ihealth_user:str, f5_ihealth_pass:str, ca_cert:str) 
     # response = requests.request(
     #     "POST", url, headers=headers, data=payload, auth=(f5_ihealth_user, f5_ihealth_pass))
 
-    # TODO: Add Custom logic for highlighting expected errors or API rate limiting
+    # TODO: Add More Custom logic for highlighting expected errors or API rate limiting
     # if response.status_code == 429:
     #     print(f"Hitting Rate Limits due to response code was: {response.status_code}")
     #     print("Waiting 10 sec...")
@@ -165,13 +165,13 @@ def f5_ihealth_api_login(f5_ihealth_user:str, f5_ihealth_pass:str, ca_cert:str) 
     #     print("Continuing...and Trying Again")
     #     response = requests.request(
     #         "POST", url, headers=headers, data=payload, verify=ca_cert)
-
     # if response.status_code == 409:
     #     print(f"The Object Probably Already Existed - The response code was: {response.status_code}")
-    # else:    
-    #     print(f"The response code was: {response.status_code}")
-
-    print(f"The API Login response code was: {response.status_code}")
+    if response.status_code == 401:
+        print(f"Unauthorized - Login Failed: {response.status_code}")
+        return("LOGIN_401")
+    else:    
+        print(f"The API Login response code was: {response.status_code}")
 
     # print(response.text)
     response_json = response.json()
@@ -387,6 +387,8 @@ if __name__ == "__main__":
 
     # Initial Login
     login_token = f5_ihealth_api_login(user, password, server_cert_ca_location)
+    if login_token == ("LOGIN_401"):
+        sys.exit("API Login Failed - Ending Script, Please validate credentials and try again")
 
     save_settings_parameters = "yes"
     if save_settings_parameters == "yes":
@@ -424,6 +426,8 @@ if __name__ == "__main__":
             time.sleep(1800)
             # Update Login after 30min sleep
             login_token = f5_ihealth_api_login(user, password, server_cert_ca_location)
+            if login_token == ("LOGIN_401"):
+                sys.exit("API Login Failed - Ending Script, Please validate credentials and try again")
 
     else:
 
