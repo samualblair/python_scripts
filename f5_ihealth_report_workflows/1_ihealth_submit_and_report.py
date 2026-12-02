@@ -107,9 +107,19 @@ def f5_ihealth_api_get_diagnostics_json(f5_ihealth_token:str, f5_ihealth_qkview_
 
     # TODO: Add option to bypass CA validation if required
     # response = requests.request("GET", url, headers=headers)
-    
-    print(f"The GET diagnostics response code was: {response.status_code}")
-    # print(response.text)
+
+    if response.status_code == 401:
+        print(f"Unauthorized - Report ID:{f5_ihealth_qkview_id} Code: {response.status_code}")
+        return("RESPONSE_401")
+    elif response.status_code == 404:
+        print(f"Unable to pull iHealth Report - Report ID:{f5_ihealth_qkview_id} Code: {response.status_code}")
+        return("RESPONSE_404")
+    elif response.status_code == 202:
+        print(f"Unable to pull iHealth Report Yet - Still Processing - Report ID:{f5_ihealth_qkview_id} Code: {response.status_code}")
+        return("RESPONSE_202")
+    else:
+        print(f"The GET diagnostics response - Report ID:{f5_ihealth_qkview_id} Code: {response.status_code}")
+        # print(response.text)
 
     # To load response as object
     # json_dict = response.json
@@ -456,20 +466,28 @@ if __name__ == "__main__":
         else:
             for f5_ihealth_qkview_id in f5_ihealth_qkview_id_list:
                 ihealth_diagnostic_data_dict = f5_ihealth_api_get_diagnostics_json(login_token, f5_ihealth_qkview_id, server_cert_ca_location)
-                filename_string = f'./{ihealth_diagnostic_data_dict["system_information"]["hostname"]}_diag_data.json'
-                # No need to parse out - backup entire response
-                ihealth_diagnostic_data_json_string = json.dumps(ihealth_diagnostic_data_dict, indent=4)
-                with open(filename_string, 'w') as output_file:
-                    output_file.write(ihealth_diagnostic_data_json_string)
-
-                try:
-                    unused_object_data_dict = parse_json_unused_objects_report(ihealth_diagnostic_data_dict)
-                    filename2_string = f'./{ihealth_diagnostic_data_dict["system_information"]["hostname"]}_diag_unused.json'
+                if ihealth_diagnostic_data_dict == ("RESPONSE_404") or ihealth_diagnostic_data_dict == ("RESPONSE_202"):
+                    # Catch 404 if unable to fine report id but don't stop processing other report ids
+                    # Catch 202 if unable to process yet on report id but don't stop processing other report ids
+                    pass
+                elif ihealth_diagnostic_data_dict == ("RESPONSE_401"):
+                    # Catch if unable to log into API - end processing of all
+                    sys.exit("API Unauthorized - Possible Login Has Expired - Ending Script, Please validate credentials and try again")
+                else:
+                    filename_string = f'./{ihealth_diagnostic_data_dict["system_information"]["hostname"]}_diag_data.json'
                     # No need to parse out - backup entire response
-                    unused_object_data_dict_string = json.dumps(unused_object_data_dict, indent=4)
-                    with open(filename2_string, 'w') as output_file:
-                        output_file.write(unused_object_data_dict_string)
-                except KeyError:
-                    print("Error pulling unused objects report")
-                except LookupError:
-                    print("Error pulling unused objects report")
+                    ihealth_diagnostic_data_json_string = json.dumps(ihealth_diagnostic_data_dict, indent=4)
+                    with open(filename_string, 'w') as output_file:
+                        output_file.write(ihealth_diagnostic_data_json_string)
+
+                    try:
+                        unused_object_data_dict = parse_json_unused_objects_report(ihealth_diagnostic_data_dict)
+                        filename2_string = f'./{ihealth_diagnostic_data_dict["system_information"]["hostname"]}_diag_unused.json'
+                        # No need to parse out - backup entire response
+                        unused_object_data_dict_string = json.dumps(unused_object_data_dict, indent=4)
+                        with open(filename2_string, 'w') as output_file:
+                            output_file.write(unused_object_data_dict_string)
+                    except KeyError:
+                        print("Error pulling unused objects report")
+                    except LookupError:
+                        print("Error pulling unused objects report")
