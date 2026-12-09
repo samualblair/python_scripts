@@ -2,6 +2,13 @@
 # Leveraging f5py module
 # Paring code to filter out information regarding virtual servers
 
+# /// script
+# requires-python = "==3.12"
+# dependencies = [
+#     "f5py>=0.3.0",
+# ]
+# ///
+
 # import required module
 import os
 import json

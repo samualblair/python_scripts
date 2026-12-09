@@ -1,9 +1,9 @@
 # F5 Extract and Parse Workflow 1
-[![python-version](https://img.shields.io/badge/python-3.14.3-blue)](https://www.python.org/downloads/)
+[![python-version](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/downloads/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![f5py](https://img.shields.io/badge/f5py-0.3.0-red)](https://pypi.org/project/f5py)
 
-Ensure dependancies are installed, or available in local folder.
+Ensure dependencies are installed, or available in local folder. UV can be used to simplify requirements. Due to 'f5py' being distributed as a wheel (binary) it is currently only released for up to Python 3.12, so this is noted in '2_f5py_convert_to_json_folder_recursive' ready for use with uv or other tooling. Other scripts do not have a dependency on F5py and thus do not have a strict dependency on Python 3.12.
 
 Looks in destination folder, and subfolders for compressed files (ucs, qkview, or tar.gz).
 
