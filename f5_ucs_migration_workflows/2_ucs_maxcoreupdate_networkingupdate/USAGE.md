@@ -41,6 +41,13 @@ Begin Modification Process (manual text edits)
   - *Specifically looking for hostname, mirror cm, vlan, interface, net self (self ip), etc.*
 
 Finish Modification Process    
+  - Peform Re-Archive , either with script or manually, for example using tar
+  - If using script: Execute Script 2
+    - Run script 2 (python3 2_rearchive.py)
+    - Provide same script path used previously, as script will be looking for folders previously made (\<ucsname>_unpacked)
+    - Script will create new UCS files
+    - Optional - Script will offer to transfer files
+    - Optional - Script will offer to clean up (delete) the unpacked files (since the new UCS has been created)
   - Run 'tar czvf' to create new updated .ucs
     - Ensure when using tar to create without any folder structure
     - One option is move into the unpacked folder and run tar with *:
@@ -66,6 +73,7 @@ Finish Modification Process
 
 Cleanup: Remove the 'unpacked' folder
   - Not needed - can be safely deleted
+  - If running Script 2 it will offer to do this
 
 Optional (for less confusion) Move new .ucs to 'updated' folder.
   - Example: Place .ucs files under \<local-folder-root>/legacy_ucs_configs/\<site>/updated
@@ -76,8 +84,7 @@ Optional (for working in a group) Upload new .ucs files to remote folder
 Load on new device (or lab for testing)
   - Ensure new device has a required license level
   - Ensure new device has correct master key
-  - Copy / import the new .ucs file to BigIP and load.
-
+  - Copy / import the new .ucs file to BigIP and load. If running Script 2 it will offer to do this.
 
 ## Script Overviews
 
@@ -96,5 +103,31 @@ Updating [License.MaxCores] with value=8 in the file ./ucs_test/f5_2_backup_unpa
 ❯
 
 # the 'extracted folder' (with already modified BigDB.dat files) is available to work in
+
+```
+
+## Usage Example for Script 2:
+```bash
+# run script , and call current folder
+python3.13 "2_rearchive.py"
+Please enter folder name to parse all files within (HINT: may navigate back a folder with ../FOLDERNAME )
+./
+Starting Creating of archive: "./ucs_test/f5_1_backup_new.ucs" from "./ucs_test/f5_1_backup_unpacked"
+Finished archive: ./ucs_test/f5_1_backup_new.ucs
+Starting Creating of archive: "./ucs_test/f5_2_backup_new.ucs" from "./ucs_test/f5_2_backup_unpacked"
+Finished archive: ./ucs_test/f5_2_backup_new.ucs
+# Script will offer to transfer files to a device over scp
+Do you want to transfer the files? If so type "yes" and if not then type "no" exactly
+no
+Skipping file transfer
+# Script will offer to cleanup (delete) the unpacked files
+Do you want to Cleanup (delete) the unpacked files? If so type "yes" and if not then type "no" exactly
+yes
+Starting Cleanups
+Starting Removal of unpacked archive: "./ucs_test/f5_1_backup_unpacked"
+Removed: "./ucs_test/f5_1_backup_unpacked"
+Starting Removal of unpacked archive: "./ucs_test/f5_2_backup_unpacked"
+Removed: "./ucs_test/f5_2_backup_unpacked"
+Cleanups Finished
 
 ```

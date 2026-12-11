@@ -69,6 +69,7 @@ Michael Johnson ([@samualblair](https://github.com/samualblair))
 ## Versioning
 [![CalVer](https://img.shields.io/static/v1?label=CalVer&message=YY.0M.0D)](https://calver.org/)
 
+* 2026.12.11 - Updated ucs workflow 2 with a rearchive script
 * 2026.12.09 - Updated f5py scripts with inline script requirements including python 3.12
 * 2026.12.02 - Updated f5_ihealth_report_workflows - added API error handling for Login and Pulling Reports
 * 2026.11.23 - Updated f5_ihealth_report_workflows - added report processing for pulling unused objects if found into clean lists and json report
