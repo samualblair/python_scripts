@@ -4,9 +4,15 @@ This workflow supports taking source UCS files, extracting, modifying where poss
 Specifically this is for minimal changes that are known to need to be made are done, that can all be predicted.
 Currently that means only changes needed to allow a physical UCS to load into a VE (changes to Bigdb.dat file).
 
-This then requires manual work to perform any other changes desired, and a manual re-archive when done.
+This then requires manual work to perform any other changes desired, followed by a re-archive when done (manual or use script 2).
 
-FUTURE TODO: Add script 2 to re-archive for user as alternative to manually using tar with each unpacked folder
+> [!NOTE]
+> Currently Script 2 comes two flavors - When running on MacOS use the MacOS version.
+> 
+> Macos version is named '2_rearchive_macos.py'
+> 
+> This version will only run on MacOS and includes additional Grep filters and Tar options to remove MacOS security '._' files
+> If these files are included in the UCS archive it will not load, or worse will load at first but then fail after reboot.
 
 ## Modify UCS to migrate physical to VE with Manual Changes needed - Required Process:
 
@@ -69,7 +75,7 @@ Finish Modification Process
       ```bash
       find . -name '\._*' -delete
       ```
-  - FUTURE TODO: Add script 2 to re-archive for user as alternative to manually using tar with each unpacked folder
+
 
 Cleanup: Remove the 'unpacked' folder
   - Not needed - can be safely deleted

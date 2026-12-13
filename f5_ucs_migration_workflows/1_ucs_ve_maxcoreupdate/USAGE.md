@@ -1,5 +1,13 @@
 # F5 UCS Migration Workflows - 1 - Specific Updates only Required (aka Physical to VE)
 
+> [!NOTE]
+> Currently Script 1 comes two flavors - When running on MacOS use the MacOS version.
+> 
+> Macos version is named '1_extract_modify_rearchive_macos.py'
+> 
+> This version will only run on MacOS and includes additional Grep filters and Tar options to remove MacOS security '._' files
+> If these files are included in the UCS archive it will not load, or worse will load at first but then fail after reboot.
+
 This workflow supports taking multiple source UCS files, extracting, modifying, and re-archiving for use on new system.
 Specifically this is for minimal changes that need to be made, that can all be predicted.
 Currently that means only changes needed to allow a physical UCS to load into a VE (changes to Bigdb.dat file).

@@ -75,7 +75,7 @@ def archive_ucs(bigip_conf_folder:str,file_extension_length:int=9) -> str:
     # Inform User of Creation Start
     print(f'Starting Creating of archive: "{path_of_new_ucs_file}" from "{bigip_conf_folder}"')
 
-    # Create Archive
+    # Create Archive - command to account for MacOS Dot Files that should be excluded
     sub_command = f'find "{bigip_conf_folder}"/ -type f -o -type l -o -type d | sed s,^"{bigip_conf_folder}"/,, | grep -v -E "\\._|\\.DS_Store" | tar --disable-copyfile -czf "{path_of_new_ucs_file}" --no-recursion -C "{bigip_conf_folder}"/ -T -'
     subprocess.run(sub_command, shell=True)
 
